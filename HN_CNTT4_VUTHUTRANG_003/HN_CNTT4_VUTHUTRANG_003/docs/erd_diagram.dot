@@ -1,0 +1,45 @@
+digraph ERD {
+    graph [rankdir=LR, splines=ortho, nodesep=0.7, ranksep=1.1, pad=0.4, bgcolor="white", label="Rikkei Cinema - ERD Diagram", labelloc=t, fontsize=24, fontname="DejaVu Sans"];
+    node [shape=record, fontname="DejaVu Sans", fontsize=11, style="rounded", color="black"];
+    edge [fontname="DejaVu Sans", fontsize=10, color="black"];
+
+    USER [label="{USER|id PK\lfull_name\lemail\lpassword_hash\lrole\lstatus\l}"];
+    CINEMA [label="{CINEMA|id PK\lname\laddress\l}"];
+    ROOM [label="{ROOM|id PK\lcinema_id FK\lname\lcapacity\l}"];
+    SEAT [label="{SEAT|id PK\lroom_id FK\lseat_code\lseat_type\l}"];
+    MOVIE [label="{MOVIE|id PK\ltitle\lduration_minutes\lage_rating\l}"];
+    MOVIE_FORMAT [label="{MOVIE_FORMAT|id PK\lname: 2D / 3D / IMAX\lbase_price\l}"];
+    SHOWTIME [label="{SHOWTIME|id PK\lmovie_id FK\lroom_id FK\lformat_id FK\lstart_time\lend_time\l}"];
+    PRICE_RULE [label="{PRICE_RULE|id PK\lformat_id FK\lrule_type\lvalue\lcondition_expression\l}"];
+    BOOKING [label="{BOOKING|id PK\luser_id FK\lbooking_time\ltotal_amount\lstatus\l}"];
+    TICKET [label="{TICKET|id PK\lbooking_id FK\lshowtime_id FK\lseat_id FK\lprice\lstatus\l}"];
+    FOOD_COMBO [label="{FOOD_COMBO|id PK\lname\lprice\ldescription\l}"];
+    BOOKING_COMBO [label="{BOOKING_COMBO|booking_id FK\lcombo_id FK\lquantity\l}"];
+    SEAT_HOLD [label="{SEAT_HOLD|id PK\lshowtime_id FK\lseat_id FK\luser_id FK\lexpired_at\lstatus\l}"];
+    PAYMENT [label="{PAYMENT|id PK\lbooking_id FK\lmethod\lamount\lstatus\lpaid_at\l}"];
+
+    { rank=same; USER; CINEMA; MOVIE; }
+    { rank=same; BOOKING; ROOM; MOVIE_FORMAT; }
+    { rank=same; PAYMENT; BOOKING_COMBO; SEAT; SHOWTIME; PRICE_RULE; }
+    { rank=same; FOOD_COMBO; SEAT_HOLD; TICKET; }
+
+    USER -> BOOKING [label="1 - N"];
+    USER -> SEAT_HOLD [label="1 - N"];
+    CINEMA -> ROOM [label="1 - N"];
+    ROOM -> SEAT [label="1 - N"];
+    ROOM -> SHOWTIME [label="1 - N"];
+    MOVIE -> SHOWTIME [label="1 - N"];
+    MOVIE_FORMAT -> SHOWTIME [label="1 - N"];
+    MOVIE_FORMAT -> PRICE_RULE [label="1 - N"];
+    SHOWTIME -> TICKET [label="1 - N"];
+    SHOWTIME -> SEAT_HOLD [label="1 - N"];
+    SEAT -> TICKET [label="1 - N"];
+    SEAT -> SEAT_HOLD [label="1 - N"];
+    BOOKING -> TICKET [label="1 - N"];
+    BOOKING -> PAYMENT [label="1 - 1"];
+    BOOKING -> BOOKING_COMBO [label="1 - N"];
+    FOOD_COMBO -> BOOKING_COMBO [label="1 - N"];
+
+    NOTE [shape=note, label="Real-time seat holding:\nWebSocket/STOMP broadcasts SEAT_HOLD status.\nRedis TTL releases expired holds.", fontsize=12];
+    SEAT_HOLD -> NOTE [style=dashed, arrowhead=none];
+}

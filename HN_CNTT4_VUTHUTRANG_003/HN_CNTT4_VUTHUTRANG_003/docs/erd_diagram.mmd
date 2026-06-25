@@ -1,0 +1,111 @@
+erDiagram
+    USER ||--o{ BOOKING : places
+    USER ||--o{ SEAT_HOLD : holds
+    CINEMA ||--o{ ROOM : contains
+    ROOM ||--o{ SEAT : owns
+    MOVIE ||--o{ SHOWTIME : scheduled_for
+    ROOM ||--o{ SHOWTIME : hosts
+    SHOWTIME ||--o{ TICKET : generates
+    SHOWTIME ||--o{ SEAT_HOLD : has
+    SEAT ||--o{ SEAT_HOLD : reserved_temporarily
+    BOOKING ||--o{ TICKET : includes
+    SEAT ||--o{ TICKET : assigned_to
+    MOVIE_FORMAT ||--o{ PRICE_RULE : defines_base_price
+    MOVIE_FORMAT ||--o{ SHOWTIME : uses
+    BOOKING ||--o{ BOOKING_COMBO : has
+    FOOD_COMBO ||--o{ BOOKING_COMBO : selected
+    BOOKING ||--|| PAYMENT : paid_by
+
+    USER {
+        bigint id PK
+        string full_name
+        string email
+        string password_hash
+        string role
+        string status
+    }
+    CINEMA {
+        bigint id PK
+        string name
+        string address
+    }
+    ROOM {
+        bigint id PK
+        bigint cinema_id FK
+        string name
+        int capacity
+    }
+    SEAT {
+        bigint id PK
+        bigint room_id FK
+        string seat_code
+        string seat_type
+    }
+    MOVIE {
+        bigint id PK
+        string title
+        int duration_minutes
+        string age_rating
+    }
+    MOVIE_FORMAT {
+        bigint id PK
+        string name
+        decimal base_price
+    }
+    SHOWTIME {
+        bigint id PK
+        bigint movie_id FK
+        bigint room_id FK
+        bigint format_id FK
+        datetime start_time
+        datetime end_time
+    }
+    PRICE_RULE {
+        bigint id PK
+        bigint format_id FK
+        string rule_type
+        decimal value
+        string condition_expression
+    }
+    BOOKING {
+        bigint id PK
+        bigint user_id FK
+        datetime booking_time
+        decimal total_amount
+        string status
+    }
+    TICKET {
+        bigint id PK
+        bigint booking_id FK
+        bigint showtime_id FK
+        bigint seat_id FK
+        decimal price
+        string status
+    }
+    FOOD_COMBO {
+        bigint id PK
+        string name
+        decimal price
+        string description
+    }
+    BOOKING_COMBO {
+        bigint booking_id FK
+        bigint combo_id FK
+        int quantity
+    }
+    SEAT_HOLD {
+        bigint id PK
+        bigint showtime_id FK
+        bigint seat_id FK
+        bigint user_id FK
+        datetime expired_at
+        string status
+    }
+    PAYMENT {
+        bigint id PK
+        bigint booking_id FK
+        string method
+        decimal amount
+        string status
+        datetime paid_at
+    }
